@@ -1,0 +1,12 @@
+MAS robocup {
+    infrastructure: Centralised
+
+    environment: RoboCupEnvironment("localhost", "6000", "TestTeam")
+
+    agents:
+        p1 test.asl;
+        p2 test.asl;
+        p3 test.asl;
+        p4 test.asl;
+        p5 test.asl;
+}

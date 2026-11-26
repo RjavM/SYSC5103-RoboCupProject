@@ -1,0 +1,10 @@
+# Compiled Java files
+*.class
+build/
+
+# RoboCup match logs
+*.rcg
+*.rcl
+
+# Generated monitor settings
+rcssmonitor.ini

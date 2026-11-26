@@ -1,0 +1,8 @@
+{
+    "java.project.sourcePaths": [
+        "RoboCupDemo/Krislet"
+    ],
+    "java.project.referencedLibraries": [
+        "RoboCupDemo/Krislet/lib/**/*.jar"
+    ]
+}
