@@ -4,9 +4,11 @@ MAS robocup {
     environment: RoboCupEnvironment("localhost", "6000", "TestTeam")
 
     agents:
-        p1 test.asl;
-        p2 test.asl;
-        p3 test.asl;
-        p4 test.asl;
-        p5 test.asl;
+        p1 attack.asl;
+        p2 midfield.asl;
+        p3 defense.asl;
+        p4 defense.asl;
+        p5 goalkeeper.asl;
+
+    aslSourcePath: "agentspeak";
 }
