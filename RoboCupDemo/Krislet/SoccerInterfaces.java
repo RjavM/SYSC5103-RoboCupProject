@@ -8,6 +8,10 @@
 //      Date:            March 5, 2008
 //      Added the bye command
 
+//      Modified by:     Aaron Bateni
+//      Date:            November 29, 2026
+//      Added senseBody
+
 //***************************************************************************
 //
 //	This interface declares functions which are used to send
@@ -53,5 +57,8 @@ interface SensorInput {
     public void hear(int time, String message);
 
     default void connected(String team, char side, int number, String playMode) {
+    }
+
+    default void senseBody(int time) {
     }
 }
