@@ -1,10 +1,8 @@
-!start.
+{ include("common.asl") }
 
-+!start <- connect.
-
-+self(T, S, N) <-
-    .print("Connected: ", T, ", side=", S, ", number=", N);
-    move(-N * 5, 0).
++unum(N) : .my_name(p1) & side(S) & play_mode(before_kick_off)
+    <- .print("Striker ", N, " connected on side ", S);
+       move(-5, 0).
 
 +ball(D, A) <-
     .print("Jason sees ball: ", D, ", ", A).
