@@ -9,6 +9,10 @@
 //      By:               Edgar Acosta
 //
 //********************************************
+//      Updated:               2026/11/29
+//      By:               Aaron Bateni
+//
+//********************************************
 import java.io.*;
 import java.net.*;
 import java.util.*;
@@ -124,8 +128,14 @@ class Krislet implements SendCommand {
 		parseInitCommand(new String(buffer));
 		// Now we should be connected to the server
 		// and we know side, player number and play mode
-		while (m_playing)
-			parseSensorInformation(receive());
+		while (m_playing) {
+			String msg = receive();
+			try {
+				parseSensorInformation(msg);
+			} catch (Exception e) {
+				System.err.println("[Krislet] ignored message: " + e.getMessage());
+			}
+		}
 		finalize();
 	}
 
@@ -223,8 +233,13 @@ class Krislet implements SendCommand {
 			VisualInfo info = new VisualInfo(message);
 			info.parse();
 			m_brain.see(info);
-		} else if (m.group(1).compareTo("hear") == 0)
+		} else if (m.group(1).compareTo("hear") == 0) {
 			parseHear(message);
+		} else if (m.group(1).compareTo("sense_body") == 0) {
+			Matcher t = sense_body_pattern.matcher(message);
+			if (t.matches())
+				m_brain.senseBody(Integer.parseInt(t.group(1)));
+		}
 	}
 
 	// ---------------------------------------------------------------------------
@@ -244,9 +259,7 @@ class Krislet implements SendCommand {
 		uttered = m.group(3);
 		if (sender.compareTo("referee") == 0)
 			m_brain.hear(time, uttered);
-		// else if( coach_pattern.matcher(sender).find())
-		// m_brain.hear(time,sender,uttered);
-		else if (sender.compareTo("self") != 0)
+		else if (sender.matches("-?\\d+"))
 			m_brain.hear(time, Integer.parseInt(sender), uttered);
 	}
 
@@ -287,9 +300,10 @@ class Krislet implements SendCommand {
 	private int m_port; // server port
 	private String m_team; // team name
 	private SensorInput m_brain; // input for sensor information
-	private boolean m_playing; // controls the MainLoop
+	private volatile boolean m_playing;
 	private Pattern message_pattern = Pattern.compile("^\\((\\w+?)\\s.*");
-	private Pattern hear_pattern = Pattern.compile("^\\(hear\\s(\\w+?)\\s(\\w+?)\\s(.*)\\).*");
+	private Pattern hear_pattern = Pattern.compile("^\\(hear\\s(\\d+)\\s(\\S+)\\s(.*)\\).*");
+	private Pattern sense_body_pattern = Pattern.compile("^\\(sense_body\\s(\\d+)\\s.*", Pattern.DOTALL);
 	// private Pattern coach_pattern = Pattern.compile("coach");
 	// constants
 	private static final int MSG_SIZE = 4096; // Size of socket buffer

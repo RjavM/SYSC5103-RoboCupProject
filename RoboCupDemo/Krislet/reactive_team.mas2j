@@ -1,0 +1,12 @@
+MAS reactive_team {
+    infrastructure: Centralised
+
+    environment: RoboCupEnvironment("localhost", "6000", "Reactive")
+
+    agents:
+        p1 player.asl;
+        p2 player.asl;
+        p3 player.asl;
+        p4 player.asl;
+        p5 player.asl;
+}
