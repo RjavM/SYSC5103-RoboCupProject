@@ -1,5 +1,6 @@
 //  Modified by: Aaron Bateni
 //  Date:        November 29, 2026
+//  Date:        December 7, 2026
 
 import jason.asSyntax.ASSyntax;
 import jason.asSyntax.Literal;
@@ -65,7 +66,8 @@ public class RoboCupEnvironment extends Environment {
         String name = action.getFunctor();
 
         if (name.equals("connect")) {
-            return connect(agName);
+            boolean goalie = action.getArity() > 0 && action.getTerm(0).toString().equals("goalie");
+            return connect(agName, goalie);
         }
 
         Player p = players.get(agName);
@@ -100,6 +102,12 @@ public class RoboCupEnvironment extends Environment {
                     p.client.kick(power, dir);
                     break;
                 }
+                case "catch_ball": {
+                    double dir = num(action, 0);
+                    p.awaitNextCycle();
+                    p.client.catchBall(dir);
+                    break;
+                }
                 default:
                     System.err.println("[env] unknown action " + action);
                     return false;
@@ -112,13 +120,13 @@ public class RoboCupEnvironment extends Environment {
         }
     }
 
-    private synchronized boolean connect(String agName) {
+    private synchronized boolean connect(String agName, boolean goalie) {
         if (players.containsKey(agName)) {
             return true;
         }
         try {
             Player p = new Player(agName);
-            p.client = new Krislet(InetAddress.getByName(host), port, team, p);
+            p.client = new Krislet(InetAddress.getByName(host), port, team, p, goalie);
             players.put(agName, p);
 
             Thread t = new Thread(() -> {
