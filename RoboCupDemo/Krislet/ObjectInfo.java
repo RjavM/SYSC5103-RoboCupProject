@@ -23,6 +23,8 @@ class ObjectInfo
   public float m_direction;
   public float m_distChange;
   public float m_dirChange;
+  public String m_flag_name;
+  public boolean m_hasDistance;
 
   //===========================================================================
   // Initialization member functions
