@@ -16,7 +16,8 @@
 //	about objects
 //
 //***************************************************************************
-class ObjectInfo {
+class ObjectInfo
+{
   public String m_type;
   public float m_distance;
   public float m_direction;
@@ -25,52 +26,62 @@ class ObjectInfo {
   public String m_flag_name;
   public boolean m_hasDistance;
 
-  // ===========================================================================
+  //===========================================================================
   // Initialization member functions
-  public ObjectInfo(String type) {
+  public ObjectInfo(String type)
+  {
     m_type = type;
   }
 
-  public float getDistance() {
+  public float getDistance()
+  {
     return m_distance;
   }
 
-  public float getDirection() {
+  public float getDirection()
+  {
     return m_direction;
   }
 
-  public float getDistChange() {
+  public float getDistChange()
+  {
     return m_distChange;
   }
 
-  public float getDirChange() {
+  public float getDirChange()
+  {
     return m_dirChange;
   }
 
-  public String getType() {
+  public String getType()
+  {
     return m_type;
   }
 }
 
-// ***************************************************************************
+
+//***************************************************************************
 //
-// This class holds visual information about player
+//	This class holds visual information about player
 //
-// ***************************************************************************
-class PlayerInfo extends ObjectInfo {
-  String m_teamName = "";
-  int m_uniformName = 0; // recognise 0 as not being able to see number
+//***************************************************************************
+class PlayerInfo extends ObjectInfo
+{
+  String  m_teamName = "";
+  int m_uniformName = 0;        // recognise 0 as not being able to see number
   float m_bodyDir;
   float m_headDir;
   boolean m_goalie = false;
 
-  // ===========================================================================
+  //===========================================================================
   // Initialization member functions
-  public PlayerInfo() {
+  public PlayerInfo()
+  {
     super("player");
   }
 
-  public PlayerInfo(String team, int number, boolean is_goalie) {
+  public PlayerInfo(String team, int number, boolean is_goalie)
+  {
     super("player");
     m_teamName = team;
     m_uniformName = number;
@@ -79,7 +90,8 @@ class PlayerInfo extends ObjectInfo {
     m_headDir = 0;
   }
 
-  public PlayerInfo(String team, int number, float bodyDir, float headDir) {
+  public PlayerInfo(String team, int number, float bodyDir, float headDir)
+  {
     super("player");
     m_teamName = team;
     m_uniformName = number;
@@ -87,76 +99,90 @@ class PlayerInfo extends ObjectInfo {
     m_headDir = headDir;
   }
 
-  public String getTeamName() {
+  public String getTeamName()
+  {
     return m_teamName;
   }
 
-  public void setGoalie(boolean goalie) {
+  public void setGoalie(boolean goalie)
+  {
     m_goalie = goalie;
   }
 
-  public boolean isGoalie() {
+  public boolean isGoalie()
+  {
     return m_goalie;
   }
 
-  public int getTeamNumber() {
+  public int getTeamNumber()
+  {
     return m_uniformName;
   }
 }
 
-// ***************************************************************************
-//
-// This class holds visual information about goal
-//
-// ***************************************************************************
-class GoalInfo extends ObjectInfo {
-  private char m_side;
 
-  // ===========================================================================
+//***************************************************************************
+//
+//	This class holds visual information about goal
+//
+//***************************************************************************
+class GoalInfo extends ObjectInfo
+{
+  private char m_side;
+  //===========================================================================
   // Initialization member functions
-  public GoalInfo() {
+  public GoalInfo()
+  {
     super("goal");
     m_side = ' ';
   }
 
-  public GoalInfo(char side) {
+  public GoalInfo(char side)
+  {
     super("goal " + side);
     m_side = side;
   }
 
-  public char getSide() {
+  public char getSide()
+  {
     return m_side;
   }
 }
 
-// ***************************************************************************
+
+//***************************************************************************
 //
-// This class holds visual information about ball
+//	This class holds visual information about ball
 //
-// ***************************************************************************
-class BallInfo extends ObjectInfo {
-  // ===========================================================================
+//***************************************************************************
+class BallInfo extends ObjectInfo
+{
+  //===========================================================================
   // Initialization member functions
-  public BallInfo() {
+  public BallInfo()
+  {
     super("ball");
   }
 }
 
-// ***************************************************************************
+
+//***************************************************************************
 //
-// This class holds visual information about flag
+//	This class holds visual information about flag
 //
-// ***************************************************************************
-class FlagInfo extends ObjectInfo {
-  char m_type; // p|g
-  char m_pos1; // t|b|l|c|r
-  char m_pos2; // l|r|t|c|b
-  int m_num; // 0|10|20|30|40|50
+//***************************************************************************
+class FlagInfo extends ObjectInfo
+{
+  char m_type;  // p|g
+  char m_pos1;  // t|b|l|c|r
+  char m_pos2;  // l|r|t|c|b
+  int m_num;    // 0|10|20|30|40|50
   boolean m_out;
 
-  // ===========================================================================
+  //===========================================================================
   // Initialization member functions
-  public FlagInfo() {
+  public FlagInfo()
+  {
     super("flag");
     m_type = ' ';
     m_pos1 = ' ';
@@ -166,7 +192,8 @@ class FlagInfo extends ObjectInfo {
   }
 
   public FlagInfo(String flagType, char type, char pos1, char pos2,
-      int num, boolean out) {
+                  int num, boolean out)
+  {
     super(flagType);
     m_type = type;
     m_pos1 = pos1;
@@ -175,7 +202,8 @@ class FlagInfo extends ObjectInfo {
     m_out = out;
   }
 
-  public FlagInfo(char type, char pos1, char pos2, int num, boolean out) {
+  public FlagInfo(char type, char pos1, char pos2, int num, boolean out)
+  {
     super("flag");
     m_type = type;
     m_pos1 = pos1;
@@ -185,21 +213,25 @@ class FlagInfo extends ObjectInfo {
   }
 }
 
-// ***************************************************************************
-//
-// This class holds visual information about line
-//
-// ***************************************************************************
-class LineInfo extends ObjectInfo {
-  char m_kind; // l|r|t|b
 
-  // ===========================================================================
+//***************************************************************************
+//
+//	This class holds visual information about line
+//
+//***************************************************************************
+class LineInfo extends ObjectInfo
+{
+  char m_kind;  // l|r|t|b
+
+  //===========================================================================
   // Initialization member functions
-  public LineInfo() {
+  public LineInfo()
+  {
     super("line");
   }
 
-  public LineInfo(char kind) {
+  public LineInfo(char kind)
+  {
     super("line");
     m_kind = kind;
   }
