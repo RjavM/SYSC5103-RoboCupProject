@@ -211,13 +211,33 @@ public class RoboCupEnvironment extends Environment {
         @Override
         public synchronized void see(VisualInfo info) {
             List<Literal> seen = new ArrayList<>();
+
+            LivePositioning.PlayerPosition playerPosition = LivePositioning.findPlayerCoordinates(info);
+            if (playerPosition != null) {
+                double x = playerPosition.getPosition().x();
+                double y = playerPosition.getPosition().y();
+                double heading = Math.toDegrees(playerPosition.getHeading());
+                seen.add(ASSyntax.createLiteral("player_heading", ASSyntax.createNumber(heading)));
+                seen.add(ASSyntax.createLiteral("player_coords", ASSyntax.createNumber(x), ASSyntax.createNumber(y)));
+
+            }
+
             for (ObjectInfo o : info.m_objects) {
                 if (o == null) continue;
                 Term d = ASSyntax.createNumber(o.getDistance());
                 Term a = ASSyntax.createNumber(o.getDirection());
 
                 if (o instanceof BallInfo) {
+                    if (!o.m_hasDistance)
+                        continue;
                     seen.add(ASSyntax.createLiteral("ball", d, a));
+
+                    if (playerPosition != null) {
+                        LivePositioning.Point ballPosition = LivePositioning.findBallPosition((BallInfo) o, playerPosition);
+                        double ball_x = ballPosition.x();
+                        double ball_y = ballPosition.y();
+                        seen.add(ASSyntax.createLiteral("ball_coords", ASSyntax.createNumber(ball_x), ASSyntax.createNumber(ball_y)));
+                    }
 
                 } else if (o instanceof GoalInfo g) {
                     if (g.getSide() == 'l' || g.getSide() == 'r') {
@@ -237,6 +257,8 @@ public class RoboCupEnvironment extends Environment {
                     }
                 }
             }
+
+
             visual = seen;
             seeCycle = cycle;
             publish();
