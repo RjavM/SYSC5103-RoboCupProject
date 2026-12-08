@@ -216,6 +216,8 @@ public class RoboCupEnvironment extends Environment {
             if (playerPosition != null) {
                 double x = playerPosition.getPosition().x();
                 double y = playerPosition.getPosition().y();
+                double heading = Math.toDegrees(playerPosition.getHeading());
+                seen.add(ASSyntax.createLiteral("player_heading", ASSyntax.createNumber(heading)));
                 seen.add(ASSyntax.createLiteral("player_coords", ASSyntax.createNumber(x), ASSyntax.createNumber(y)));
 
             }
@@ -234,8 +236,6 @@ public class RoboCupEnvironment extends Environment {
                         LivePositioning.Point ballPosition = LivePositioning.findBallPosition((BallInfo) o, playerPosition);
                         double ball_x = ballPosition.x();
                         double ball_y = ballPosition.y();
-                        double heading = Math.toDegrees(playerPosition.getHeading());
-                        seen.add(ASSyntax.createLiteral("player_heading", ASSyntax.createNumber(heading)));
                         seen.add(ASSyntax.createLiteral("ball_coords", ASSyntax.createNumber(ball_x), ASSyntax.createNumber(ball_y)));
                     }
 
