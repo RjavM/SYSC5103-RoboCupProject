@@ -1,5 +1,6 @@
 /* Shared startup */
 !start.
++!start : goalkeeper <- connect(goalie).
 +!start <- connect.
 
 +unum(N) : side(S)
