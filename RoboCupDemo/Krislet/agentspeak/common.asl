@@ -48,6 +48,9 @@ teammate_closer :-
 +ball(D, A)
     <- .print("Jason sees ball: ", D, ", ", A).
 
++teammate(N, D, A)
+    <- .print("Teammate ", N, " at ", D, ", ", A).
+
 +goal(S, D, A)
     <- .print("Goal: ", S, ", ", D, ", ", A).
 
