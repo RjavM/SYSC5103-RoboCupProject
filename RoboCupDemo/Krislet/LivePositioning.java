@@ -57,7 +57,7 @@ public class LivePositioning {
 
         //Find any two flags with a distance
         for (ObjectInfo objectInfo: info.m_objects) {
-            if (objectInfo instanceof FlagInfo && FLAGS.containsKey(objectInfo.m_flag_name)) {
+            if ((objectInfo instanceof FlagInfo || objectInfo instanceof GoalInfo) && FLAGS.containsKey(objectInfo.m_flag_name)) {
                 if (objectInfo.m_hasDistance) {
                     if (flag1 == null) {
                         flag1 = objectInfo;
