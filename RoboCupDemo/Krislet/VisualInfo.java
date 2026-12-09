@@ -93,7 +93,7 @@ class VisualInfo
 	m_objects.clear();
 	//Parse all the message, and obtain the three main parts
 	//(message type, time, and Object Info)
-	Pattern pattern = Pattern.compile("^\\((\\w+?)\\s(\\d+?)\\s(.*)\\).*");
+	Pattern pattern = Pattern.compile("^\\((\\w+?)\\s(\\d+)(?:\\s+(.*))?\\).*");
 	Matcher matcher = pattern.matcher(m_message);
 	if(!matcher.matches())
 	    {
@@ -103,7 +103,7 @@ class VisualInfo
 	m_time = Integer.parseInt(matcher.group(2));
 	m_objectsString = matcher.group(3);
 	//Don't parse information if it's not 'see' information
-	if(m_type.compareTo("see") != 0)
+	if(m_type.compareTo("see") != 0 || m_objectsString == null)
 	    return;
 	// Now parse the Object Info to obtain the Object Name (to be
 	// parsed with createNewObject, and other info about the object.
@@ -112,7 +112,9 @@ class VisualInfo
 	// For each match, create the object, and append info
 	while(Objects_m.find()){
 	    objInfo = createNewObject(Objects_m.group(1));
-	    //if(objInfo.valid())
+	    if(objInfo == null)
+		continue;
+	    objInfo.m_flag_name = Objects_m.group(1).trim().replaceAll("\\s+", " ");
 	    m_objects.addElement(objInfo);
 	    // this splits the string containing the other info about
 	    // the object (distance, direction, etc.)
@@ -125,6 +127,7 @@ class VisualInfo
 	    case 4: objInfo.m_dirChange = Float.valueOf(relPos[3]).floatValue();
 	    case 3: objInfo.m_distChange = Float.valueOf(relPos[2]).floatValue();
 	    case 2: objInfo.m_distance = Float.valueOf(relPos[0]).floatValue();
+		    objInfo.m_hasDistance = true;
 		    objInfo.m_direction = Float.valueOf(relPos[1]).floatValue();
 		    break;
 	    default: objInfo.m_direction = Float.valueOf(relPos[0]).floatValue(); break;

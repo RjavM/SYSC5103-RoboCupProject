@@ -1,5 +1,7 @@
 //  Modified by: Aaron Bateni
 //  Date:        November 29, 2026
+//  Date:        December 7, 2026
+//  Date:        December 9, 2026
 
 import jason.asSyntax.ASSyntax;
 import jason.asSyntax.Literal;
@@ -65,7 +67,8 @@ public class RoboCupEnvironment extends Environment {
         String name = action.getFunctor();
 
         if (name.equals("connect")) {
-            return connect(agName);
+            boolean goalie = action.getArity() > 0 && action.getTerm(0).toString().equals("goalie");
+            return connect(agName, goalie);
         }
 
         Player p = players.get(agName);
@@ -100,6 +103,12 @@ public class RoboCupEnvironment extends Environment {
                     p.client.kick(power, dir);
                     break;
                 }
+                case "catch_ball": {
+                    double dir = num(action, 0);
+                    p.awaitNextCycle();
+                    p.client.catchBall(dir);
+                    break;
+                }
                 default:
                     System.err.println("[env] unknown action " + action);
                     return false;
@@ -112,13 +121,13 @@ public class RoboCupEnvironment extends Environment {
         }
     }
 
-    private synchronized boolean connect(String agName) {
+    private synchronized boolean connect(String agName, boolean goalie) {
         if (players.containsKey(agName)) {
             return true;
         }
         try {
             Player p = new Player(agName);
-            p.client = new Krislet(InetAddress.getByName(host), port, team, p);
+            p.client = new Krislet(InetAddress.getByName(host), port, team, p, goalie);
             players.put(agName, p);
 
             Thread t = new Thread(() -> {
@@ -211,13 +220,36 @@ public class RoboCupEnvironment extends Environment {
         @Override
         public synchronized void see(VisualInfo info) {
             List<Literal> seen = new ArrayList<>();
+
+            LivePositioning.PlayerPosition playerPosition = LivePositioning.findPlayerCoordinates(info);
+            if (playerPosition != null) {
+                double x = playerPosition.getPosition().x();
+                double y = playerPosition.getPosition().y();
+                double heading = Math.toDegrees(playerPosition.getHeading());
+                seen.add(ASSyntax.createLiteral("player_heading", ASSyntax.createNumber(heading)));
+                seen.add(ASSyntax.createLiteral("player_coords", ASSyntax.createNumber(x), ASSyntax.createNumber(y)));
+
+            }
+
             for (ObjectInfo o : info.m_objects) {
                 if (o == null) continue;
                 Term d = ASSyntax.createNumber(o.getDistance());
                 Term a = ASSyntax.createNumber(o.getDirection());
 
                 if (o instanceof BallInfo) {
+                    if (!o.m_hasDistance)
+                        continue;
                     seen.add(ASSyntax.createLiteral("ball", d, a));
+
+                    if (playerPosition != null) {
+                        LivePositioning.Point ballPosition = LivePositioning.findBallPosition((BallInfo) o, playerPosition);
+                        double ball_x = ballPosition.x();
+                        double ball_y = ballPosition.y();
+                        seen.add(ASSyntax.createLiteral("ball_coords", ASSyntax.createNumber(ball_x), ASSyntax.createNumber(ball_y)));
+
+                        LivePositioning.Point v = LivePositioning.findBallVelocity((BallInfo) o, playerPosition);
+                        seen.add(ASSyntax.createLiteral("ball_vel", ASSyntax.createNumber(v.x()), ASSyntax.createNumber(v.y())));
+                    }
 
                 } else if (o instanceof GoalInfo g) {
                     if (g.getSide() == 'l' || g.getSide() == 'r') {
@@ -237,6 +269,8 @@ public class RoboCupEnvironment extends Environment {
                     }
                 }
             }
+
+
             visual = seen;
             seeCycle = cycle;
             publish();
