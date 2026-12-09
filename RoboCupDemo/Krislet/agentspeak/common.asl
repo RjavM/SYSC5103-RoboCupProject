@@ -48,16 +48,22 @@ teammate_closer :-
 +ball(D, A)
     <- .print("Jason sees ball: ", D, ", ", A).
 
-+goal(S, D, A)
-    <- .print("Goal: ", S, ", ", D, ", ", A).
-
 +teammate(N, D, A)
     <- .print("Teammate ", N, " at ", D, ", ", A).
+
++goal(S, D, A)
+    <- .print("Goal: ", S, ", ", D, ", ", A).
 
 +opponent(N, D, A)
     <- .print("Opponent ", N, " at ", D, ", ", A).
 
 +player(D, A)
     <- .print("Unidentified player at ", D, ", ", A).
+
++player_coords(X, Y)
+    <- .print("Player position: ", X, ", ", Y).
+
++ball_coords(X, Y)
+    <- .print("Ball position: ", X, ", ", Y).
 
 +!shutdown <- .stopMAS.
