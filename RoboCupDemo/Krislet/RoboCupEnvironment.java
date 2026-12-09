@@ -1,6 +1,7 @@
 //  Modified by: Aaron Bateni
 //  Date:        November 29, 2026
 //  Date:        December 7, 2026
+//  Date:        December 9, 2026
 
 import jason.asSyntax.ASSyntax;
 import jason.asSyntax.Literal;
@@ -245,6 +246,9 @@ public class RoboCupEnvironment extends Environment {
                         double ball_x = ballPosition.x();
                         double ball_y = ballPosition.y();
                         seen.add(ASSyntax.createLiteral("ball_coords", ASSyntax.createNumber(ball_x), ASSyntax.createNumber(ball_y)));
+
+                        LivePositioning.Point v = LivePositioning.findBallVelocity((BallInfo) o, playerPosition);
+                        seen.add(ASSyntax.createLiteral("ball_vel", ASSyntax.createNumber(v.x()), ASSyntax.createNumber(v.y())));
                     }
 
                 } else if (o instanceof GoalInfo g) {
