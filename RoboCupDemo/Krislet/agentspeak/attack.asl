@@ -6,19 +6,21 @@ home(p1, -6, 3).
 shoot_dist(25).
 defense_cutoff(-20).
 wide_zone(32, 22).
+press_dist(10).
+press_margin(4).
+support_gap(8).
+support_limit(45).
+move_slack(3).
 
 /* Rules */
 
 /* Positive X is upfield. Negative Y is our left. */
-side_sign(1) :- side(l).
-side_sign(-1) :- side(r).
-
 team_ball(X, Y) :-
-    ball_coords(BX, BY) & side_sign(Sign) &
+    ball_coords(BX, BY) & upfield_sign(Sign) &
     X = Sign * BX & Y = Sign * BY.
 
 team_player(X, Y, H) :-
-    player_coords(PX, PY) & player_heading(Head) & side_sign(Sign) &
+    player_coords(PX, PY) & player_heading(Head) & upfield_sign(Sign) &
     X = Sign * PX & Y = Sign * PY & H = Head + (1 - Sign) * 90.
 
 zone_band(X, Start, Bottom) :- wide_zone(Start, Bottom) & X >= Start.
@@ -27,7 +29,9 @@ zone_band(X, Start, 0) :- wide_zone(WideX, _) & X < WideX & defense_cutoff(Start
 /* Chase inside the zone, or press a nearby ball just outside its side. */
 can_chase :-
     team_ball(BX, BY) & zone_band(BX, Start, Bottom) & BX >= Start &
-    (BY < Bottom | (BY <= Bottom + 4 & ball(Dist, _) & Dist <= 10 & not teammate_closer)).
+    (BY < Bottom |
+     (press_margin(M) & BY <= Bottom + M & ball(D, _) & press_dist(R) &
+      D <= R & not teammate_closer)).
 
 /* A teammate is within reach of the ball and closer than we are. */
 teammate_on_ball :-
@@ -62,16 +66,7 @@ shadow_turn(Turn) :-
 
 /* Hold position within 3 m of the destination. */
 move_angle(DX, DY, Head, Turn) :-
-    math.sqrt(DX * DX + DY * DY) > 3 & turn_angle(DX, DY, Head, Turn).
-
-turn_angle(DX, DY, Head, Turn) :-
-    angle_to(DX, DY, Bearing) & Diff = Bearing - Head &
-    Turn = Diff - 360 * math.floor((Diff + 180) / 360).
-
-angle_to(DX, DY, Aim) :- DX > 0 & Aim = math.atan(DY / DX) * 180 / math.pi.
-angle_to(DX, DY, Aim) :- DX < 0 & Aim = math.atan(DY / DX) * 180 / math.pi + 180.
-angle_to(DX, DY, 90) :- DX == 0 & DY > 0.
-angle_to(DX, DY, -90) :- DX == 0 & DY < 0.
+    move_slack(S) & math.sqrt(DX * DX + DY * DY) > S & turn_angle(DX, DY, Head, Turn).
 
 /* Aim diagonally into our own half so the ball clears the kicker. */
 back_pass(Back) :-
@@ -119,8 +114,8 @@ corner_aim(Aim) :-
 
 /* Give the ball to the teammate and make a short run inside our lane. */
 
-+!play : teammate_on_ball & team_ball(BX, _)
-    <- RunX = math.min(BX + 8, 45); !support(RunX, 5, handoff); !play.
++!play : teammate_on_ball & team_ball(BX, _) & support_gap(G) & support_limit(L)
+    <- RunX = math.min(BX + G, L); !support(RunX, 5, handoff); !play.
 
 +!play : teammate_on_ball
     <- .wait(100); !play.
