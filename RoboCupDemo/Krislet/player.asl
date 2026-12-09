@@ -82,3 +82,9 @@ opposite(A, B) :- A <= 0 & B = A + 180.
 
 -!play
    <- .wait(200); !play.
+
++player_coords(X, Y, T)
+    <- .print("Player position: ", X, ", ", Y, ", ", T).
+
++ball(D, A)
+    <- .print("Jason sees ball: ", D, ", ", A).
