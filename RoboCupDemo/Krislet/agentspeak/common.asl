@@ -103,7 +103,7 @@ pass_target(D, A) :-
 /* Lost the ball: look where it was last seen before the role's own search. */
 +!play : play_mode(play_on) & not goalkeeper & not ball(_, _) &
          last_ball_turn(T) & turn_tolerance(Tol) & math.abs(T) > Tol
-    <- turn(T); !play.
+    <- turn(T); .wait(150); !play.
 
 +!play : play_mode(play_on) & not goalkeeper & not ball(_, _) & last_ball(_, _)
     <- -last_ball(_, _); !play.
