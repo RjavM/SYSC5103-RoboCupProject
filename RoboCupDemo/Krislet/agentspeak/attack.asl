@@ -140,11 +140,8 @@ corner_aim(Aim) :-
 +!play : can_chase
     <- !follow_ball(100); !play.
 
-+!play : shadow_turn(Turn) &
-         turn_tolerance(Tol) & math.abs(Turn) > Tol
-    <- turn(Turn); .wait(150);
-       if (play_mode(play_on) & not kickable) { dash(80) };
-       !play.
++!play : shadow_turn(Turn) & turn_tolerance(Tol) & math.abs(Turn) > Tol
+    <- turn(Turn); .wait(150); if (play_mode(play_on) & not kickable) { dash(80) }; !play.
 
 +!play : shadow_turn(_)
     <- dash(80); !play.
