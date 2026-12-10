@@ -3,32 +3,20 @@ import java.util.Set;
 
 public class PossessionTracker {
 
-    public static final double POSSESSION_RADIUS = 10.0;
+    public static final double POSSESSION_RADIUS = 2.0;
 
     private final String team;
     private final Set<Integer> possessed = new HashSet<>();
-    private int lastCycle = 0;
     private boolean finalReported = false;
 
     public PossessionTracker(String team) {
         this.team = team;
     }
 
-    // Called on every sense_body; advances the game clock.
-    public synchronized void recordCycle(int cycle) {
-        if (cycle > lastCycle) {
-            lastCycle = cycle;
-        }
-    }
-
-    // Called on every see where both the player and ball positions are known. 
-    public synchronized void recordSighting(int cycle, double px, double py, double bx, double by) {
-        double dx = bx - px, dy = by - py;
-        if (dx * dx + dy * dy <= POSSESSION_RADIUS * POSSESSION_RADIUS) {
+    // Called on every see in which the ball's distance is known.
+    public synchronized void recordBallDistance(int cycle, double distance) {
+        if (distance <= POSSESSION_RADIUS) {
             possessed.add(cycle);
-        }
-        if (cycle > lastCycle) {
-            lastCycle = cycle;
         }
     }
 
@@ -36,26 +24,20 @@ public class PossessionTracker {
         return possessed.size();
     }
 
-    public synchronized int totalCycles() {
-        return lastCycle;
-    }
-
-    // Possession as a percentage of total game time, 0 before the clock starts.
-    public synchronized double percentage() {
-        return lastCycle == 0 ? 0.0 : 100.0 * possessed.size() / lastCycle;
-    }
-
-    // Prints the result once at time_over, however many players hear it.
+    // Prints the count once at time_over, however many players hear it.
     public synchronized void finalReport() {
         if (!finalReported) {
             finalReported = true;
-            System.out.print("[possession] FINAL ");
-            report();
+            print("[possession] FINAL");
         }
     }
 
+    // Prints the count so far, e.g. when the MAS is stopped before time_over.
     public synchronized void report() {
-        System.out.printf("[possession] %s: %.1f%% (%d of %d cycles)%n",
-                team, percentage(), possessedCycles(), totalCycles());
+        print("[possession]");
+    }
+
+    private void print(String label) {
+        System.out.printf("%s %s: %d possessed cycles%n", label, team, possessedCycles());
     }
 }

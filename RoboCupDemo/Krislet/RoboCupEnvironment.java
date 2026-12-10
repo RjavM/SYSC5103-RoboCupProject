@@ -218,7 +218,6 @@ public class RoboCupEnvironment extends Environment {
 
         @Override
         public synchronized void senseBody(int time) {
-            possession.recordCycle(time);
             cycle++;
             notifyAll();
         }
@@ -246,15 +245,13 @@ public class RoboCupEnvironment extends Environment {
                     if (!o.m_hasDistance)
                         continue;
                     seen.add(ASSyntax.createLiteral("ball", d, a));
+                    possession.recordBallDistance(info.getTime(), o.getDistance());
 
                     if (playerPosition != null) {
                         LivePositioning.Point ballPosition = LivePositioning.findBallPosition((BallInfo) o, playerPosition);
                         double ball_x = ballPosition.x();
                         double ball_y = ballPosition.y();
                         seen.add(ASSyntax.createLiteral("ball_coords", ASSyntax.createNumber(ball_x), ASSyntax.createNumber(ball_y)));
-                        possession.recordSighting(info.getTime(),
-                                playerPosition.getPosition().x(), playerPosition.getPosition().y(),
-                                ball_x, ball_y);
 
                         LivePositioning.Point v = LivePositioning.findBallVelocity((BallInfo) o, playerPosition);
                         seen.add(ASSyntax.createLiteral("ball_vel", ASSyntax.createNumber(v.x()), ASSyntax.createNumber(v.y())));
