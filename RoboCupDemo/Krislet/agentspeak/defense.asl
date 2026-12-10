@@ -5,8 +5,9 @@
 /* Starting positions of each defender */
 home(p3, -20, -15).
 home(p4, -20, 15).
+defender.
 
-aggression_limit(-3).
+aggression_limit(4).
 clear_limit(-36).
 move_slack(5).
 
@@ -32,6 +33,9 @@ ball_in_zone :-
 /* Chase the ball if it is within the assigned zone, and behind the aggression limit which is approximately centerfield */
 can_defend :-
     ball_in_zone & team_ball(X, _) & aggression_limit(L) & X < L & ball(_, _).
+
+
+
 
 
 /* Follow the ball sideways while staying in their zone */
@@ -113,7 +117,10 @@ clear_angle(A) :-
 
 /* Turn to the supporting position when the defender is not chasing the ball */
 +!play : ball_in_zone & support_turn(Turn) & turn_tolerance(T) & math.abs(Turn) > T
-    <- turn(Turn); !play.
+    <- turn(Turn); .wait(150);
+    if (play_mode(play_on) & not kickable & ball_in_zone & not can_defend) {
+        dash(40)
+    }; !play.
 
 /* Move to the supporting position when the defender is not chasing the ball */
 +!play : ball_in_zone & support_turn(_)
@@ -141,7 +148,10 @@ clear_angle(A) :-
 
 /* Turn towards home position */
 +!return_home : home_turn(Turn) & turn_tolerance(T) & math.abs(Turn) > T
-    <- turn(Turn).
+    <- turn(Turn); .wait(150);
+    if (play_mode(play_on) & not kickable & home_turn(_)) {
+        dash(40)
+    }.
 
 /* Dash to home position */
 +!return_home : home_turn(_)
