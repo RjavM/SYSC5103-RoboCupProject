@@ -27,6 +27,7 @@ public class RoboCupEnvironment extends Environment {
     private String host;
     private int port;
     private String team;
+    private PossessionTracker possession;
 
     public RoboCupEnvironment() {
         super(8);
@@ -39,10 +40,14 @@ public class RoboCupEnvironment extends Environment {
         port = Integer.parseInt(args.length > 1 ? args[1] : "6000");
         team = System.getProperty("team", args.length > 2 ? args[2] : "Reactive");
         System.out.println("[env] team " + team + " -> " + host + ":" + port);
+        possession = new PossessionTracker(team);
     }
 
     @Override
     public void stop() {
+        if (possession != null) {
+            possession.report();
+        }
         for (Player p : players.values()) {
             if (p.client != null) {
                 p.client.bye();
@@ -240,6 +245,7 @@ public class RoboCupEnvironment extends Environment {
                     if (!o.m_hasDistance)
                         continue;
                     seen.add(ASSyntax.createLiteral("ball", d, a));
+                    possession.recordBallDistance(info.getTime(), o.getDistance());
 
                     if (playerPosition != null) {
                         LivePositioning.Point ballPosition = LivePositioning.findBallPosition((BallInfo) o, playerPosition);
@@ -280,6 +286,9 @@ public class RoboCupEnvironment extends Environment {
         @Override
         public synchronized void hear(int time, String message) {
             playMode = playModeLiteral(message);
+            if (message.trim().equals("time_over")) {
+                possession.finalReport();
+            }
             publish();
         }
 
