@@ -1,3 +1,6 @@
+//  Modified by: Aaron Bateni
+//  Date:        December 9, 2026
+
 import java.util.Map;
 
 public class LivePositioning {
@@ -5,6 +8,16 @@ public class LivePositioning {
     private static final Map<String, Point> FLAGS = Map.ofEntries(
             Map.entry("g l", new Point(-52.5, 0)),
             Map.entry("g r", new Point(52.5, 0)),
+            Map.entry("f g l t", new Point(-52.5, -7.01)),
+            Map.entry("f g l b", new Point(-52.5, 7.01)),
+            Map.entry("f g r t", new Point(52.5, -7.01)),
+            Map.entry("f g r b", new Point(52.5, 7.01)),
+            Map.entry("f l 0", new Point(-57.5, 0)),
+            Map.entry("f l t 10", new Point(-57.5, -10)),
+            Map.entry("f l b 10", new Point(-57.5, 10)),
+            Map.entry("f r 0", new Point(57.5, 0)),
+            Map.entry("f r t 10", new Point(57.5, -10)),
+            Map.entry("f r b 10", new Point(57.5, 10)),
             Map.entry("f c", new Point(0, 0)),
             Map.entry("f c t", new Point(0, -34)),
             Map.entry("f c b", new Point(0, 34)),
@@ -104,5 +117,12 @@ public class LivePositioning {
     static Point findBallPosition(BallInfo ball, PlayerPosition playerPosition) {
         Point ballCoords = offset(ball, playerPosition.getHeading());
         return new Point(playerPosition.getPosition().x() + ballCoords.x(), playerPosition.getPosition().y() + ballCoords.y());
+    }
+
+    static Point findBallVelocity(BallInfo ball, PlayerPosition playerPosition) {
+        double a = Math.toRadians(ball.getDirection()) + playerPosition.getHeading();
+        double radial = ball.getDistChange();
+        double tangential = Math.toRadians(ball.getDirChange()) * ball.getDistance();
+        return new Point(radial * Math.cos(a) - tangential * Math.sin(a), radial * Math.sin(a) + tangential * Math.cos(a));
     }
 }

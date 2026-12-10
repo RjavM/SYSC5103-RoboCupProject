@@ -10,6 +10,7 @@
 //
 //********************************************
 //      Updated:               2026/11/29
+//      Updated:               2026/12/07
 //      By:               Aaron Bateni
 //
 //********************************************
@@ -105,6 +106,11 @@ class Krislet implements SendCommand {
 		m_brain = sensorInput;
 	}
 
+	public Krislet(InetAddress host, int port, String team, SensorInput sensorInput, boolean goalie) throws SocketException {
+		this(host, port, team, sensorInput);
+		m_goalie = goalie;
+	}
+
 	// ---------------------------------------------------------------------------
 	// This destructor closes socket to server
 	public void finalize() {
@@ -170,6 +176,10 @@ class Krislet implements SendCommand {
 		send("(kick " + Double.toString(power) + " " + Double.toString(direction) + ")");
 	}
 
+	public void catchBall(double direction) {
+		send("(catch " + Double.toString(direction) + ")");
+	}
+
 	// ---------------------------------------------------------------------------
 	// This function sends say command to the server
 	public void say(String message) {
@@ -217,7 +227,7 @@ class Krislet implements SendCommand {
 	// ---------------------------------------------------------------------------
 	// This function sends initialization command to the server
 	private void init() {
-		send("(init " + m_team + " (version 9))");
+		send("(init " + m_team + " (version 9)" + (m_goalie ? " (goalie)" : "") + ")");
 	}
 
 	// ---------------------------------------------------------------------------
@@ -299,6 +309,7 @@ class Krislet implements SendCommand {
 	private InetAddress m_host; // Server address
 	private int m_port; // server port
 	private String m_team; // team name
+	private boolean m_goalie;
 	private SensorInput m_brain; // input for sensor information
 	private volatile boolean m_playing;
 	private Pattern message_pattern = Pattern.compile("^\\((\\w+?)\\s.*");

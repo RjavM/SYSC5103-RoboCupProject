@@ -11,6 +11,8 @@
 //      Modified by:     Aaron Bateni
 //      Date:            November 29, 2026
 //      Added senseBody
+//      Date:            December 7, 2026
+//      Added catchBall
 
 //***************************************************************************
 //
@@ -32,6 +34,8 @@ interface SendCommand {
 
     // This function sends kick command to the server
     void kick(double power, double direction);
+
+    void catchBall(double direction);
 
     // This function sends say command to the server
     void say(String message);
