@@ -160,6 +160,8 @@ public class RoboCupEnvironment extends Environment {
         private Literal playMode = null;
         private List<Literal> visual = Collections.emptyList();
         private char side = 'l';
+        private double speed = 0;
+        private double speedDir = 0;
 
         volatile List<Literal> snapshot = Collections.emptyList();
 
@@ -212,6 +214,12 @@ public class RoboCupEnvironment extends Environment {
         }
 
         @Override
+        public synchronized void speed(double amount, double direction) {
+            speed = amount;
+            speedDir = direction;
+        }
+
+        @Override
         public synchronized void senseBody(int time) {
             cycle++;
             notifyAll();
@@ -247,7 +255,7 @@ public class RoboCupEnvironment extends Environment {
                         double ball_y = ballPosition.y();
                         seen.add(ASSyntax.createLiteral("ball_coords", ASSyntax.createNumber(ball_x), ASSyntax.createNumber(ball_y)));
 
-                        LivePositioning.Point v = LivePositioning.findBallVelocity((BallInfo) o, playerPosition);
+                        LivePositioning.Point v = LivePositioning.findBallVelocity((BallInfo) o, playerPosition, speed, speedDir);
                         seen.add(ASSyntax.createLiteral("ball_vel", ASSyntax.createNumber(v.x()), ASSyntax.createNumber(v.y())));
                     }
 

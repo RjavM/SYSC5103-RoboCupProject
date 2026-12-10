@@ -119,10 +119,12 @@ public class LivePositioning {
         return new Point(playerPosition.getPosition().x() + ballCoords.x(), playerPosition.getPosition().y() + ballCoords.y());
     }
 
-    static Point findBallVelocity(BallInfo ball, PlayerPosition playerPosition) {
+    static Point findBallVelocity(BallInfo ball, PlayerPosition playerPosition, double speed, double speedDir) {
         double a = Math.toRadians(ball.getDirection()) + playerPosition.getHeading();
         double radial = ball.getDistChange();
         double tangential = Math.toRadians(ball.getDirChange()) * ball.getDistance();
-        return new Point(radial * Math.cos(a) - tangential * Math.sin(a), radial * Math.sin(a) + tangential * Math.cos(a));
+        double s = Math.toRadians(speedDir) + playerPosition.getHeading();
+        return new Point(radial * Math.cos(a) - tangential * Math.sin(a) + speed * Math.cos(s),
+                radial * Math.sin(a) + tangential * Math.cos(a) + speed * Math.sin(s));
     }
 }

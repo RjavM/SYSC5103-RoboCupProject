@@ -11,6 +11,7 @@
 //********************************************
 //      Updated:               2026/11/29
 //      Updated:               2026/12/07
+//      Updated:               2026/12/09
 //      By:               Aaron Bateni
 //
 //********************************************
@@ -246,6 +247,9 @@ class Krislet implements SendCommand {
 		} else if (m.group(1).compareTo("hear") == 0) {
 			parseHear(message);
 		} else if (m.group(1).compareTo("sense_body") == 0) {
+			Matcher s = speed_pattern.matcher(message);
+			if (s.find())
+				m_brain.speed(Double.parseDouble(s.group(1)), Double.parseDouble(s.group(2)));
 			Matcher t = sense_body_pattern.matcher(message);
 			if (t.matches())
 				m_brain.senseBody(Integer.parseInt(t.group(1)));
@@ -315,6 +319,7 @@ class Krislet implements SendCommand {
 	private Pattern message_pattern = Pattern.compile("^\\((\\w+?)\\s.*");
 	private Pattern hear_pattern = Pattern.compile("^\\(hear\\s(\\d+)\\s(\\S+)\\s(.*)\\).*");
 	private Pattern sense_body_pattern = Pattern.compile("^\\(sense_body\\s(\\d+)\\s.*", Pattern.DOTALL);
+	private Pattern speed_pattern = Pattern.compile("\\(speed\\s(\\S+)\\s(\\S+?)\\)");
 	// private Pattern coach_pattern = Pattern.compile("coach");
 	// constants
 	private static final int MSG_SIZE = 4096; // Size of socket buffer

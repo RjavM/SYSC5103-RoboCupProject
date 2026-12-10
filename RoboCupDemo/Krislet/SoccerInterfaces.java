@@ -13,6 +13,8 @@
 //      Added senseBody
 //      Date:            December 7, 2026
 //      Added catchBall
+//      Date:            December 9, 2026
+//      Added speed
 
 //***************************************************************************
 //
@@ -64,5 +66,8 @@ interface SensorInput {
     }
 
     default void senseBody(int time) {
+    }
+
+    default void speed(double amount, double direction) {
     }
 }
