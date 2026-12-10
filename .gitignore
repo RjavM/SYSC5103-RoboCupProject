@@ -5,6 +5,7 @@ build/
 # RoboCup match logs
 *.rcg
 *.rcl
+*mas.log
 
 # Generated monitor settings
 rcssmonitor.ini

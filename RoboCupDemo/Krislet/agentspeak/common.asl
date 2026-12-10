@@ -127,6 +127,9 @@ pass_target(D, A) :-
 +player_coords(X, Y) : debug_log
     <- .print("Player position: ", X, ", ", Y).
 
++timed_coords(X, Y, T)
+    <- .print("Timed Player position: ", X, ", ", Y, ", ", T).
+
 +ball_coords(X, Y) : debug_log
     <- .print("Ball position: ", X, ", ", Y);
        -+last_ball(X, Y).

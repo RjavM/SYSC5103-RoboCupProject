@@ -228,6 +228,7 @@ public class RoboCupEnvironment extends Environment {
                 double heading = Math.toDegrees(playerPosition.getHeading());
                 seen.add(ASSyntax.createLiteral("player_heading", ASSyntax.createNumber(heading)));
                 seen.add(ASSyntax.createLiteral("player_coords", ASSyntax.createNumber(x), ASSyntax.createNumber(y)));
+                seen.add(ASSyntax.createLiteral("timed_coords", ASSyntax.createNumber(x), ASSyntax.createNumber(y), ASSyntax.createNumber(info.getTime())));
 
             }
 
