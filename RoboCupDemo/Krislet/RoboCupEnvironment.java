@@ -27,6 +27,7 @@ public class RoboCupEnvironment extends Environment {
     private String host;
     private int port;
     private String team;
+    private PossessionTracker possession;
 
     public RoboCupEnvironment() {
         super(8);
@@ -39,10 +40,14 @@ public class RoboCupEnvironment extends Environment {
         port = Integer.parseInt(args.length > 1 ? args[1] : "6000");
         team = System.getProperty("team", args.length > 2 ? args[2] : "Reactive");
         System.out.println("[env] team " + team + " -> " + host + ":" + port);
+        possession = new PossessionTracker(team);
     }
 
     @Override
     public void stop() {
+        if (possession != null) {
+            possession.report();
+        }
         for (Player p : players.values()) {
             if (p.client != null) {
                 p.client.bye();
@@ -213,6 +218,7 @@ public class RoboCupEnvironment extends Environment {
 
         @Override
         public synchronized void senseBody(int time) {
+            possession.recordCycle(time);
             cycle++;
             notifyAll();
         }
@@ -246,6 +252,9 @@ public class RoboCupEnvironment extends Environment {
                         double ball_x = ballPosition.x();
                         double ball_y = ballPosition.y();
                         seen.add(ASSyntax.createLiteral("ball_coords", ASSyntax.createNumber(ball_x), ASSyntax.createNumber(ball_y)));
+                        possession.recordSighting(info.getTime(),
+                                playerPosition.getPosition().x(), playerPosition.getPosition().y(),
+                                ball_x, ball_y);
 
                         LivePositioning.Point v = LivePositioning.findBallVelocity((BallInfo) o, playerPosition);
                         seen.add(ASSyntax.createLiteral("ball_vel", ASSyntax.createNumber(v.x()), ASSyntax.createNumber(v.y())));
@@ -280,6 +289,9 @@ public class RoboCupEnvironment extends Environment {
         @Override
         public synchronized void hear(int time, String message) {
             playMode = playModeLiteral(message);
+            if (message.trim().equals("time_over")) {
+                possession.finalReport();
+            }
             publish();
         }
 
