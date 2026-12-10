@@ -86,5 +86,8 @@ opposite(A, B) :- A <= 0 & B = A + 180.
 +player_coords(X, Y, T)
     <- .print("Player position: ", X, ", ", Y, ", ", T).
 
++timed_coords(X, Y, T)
+    <- .print("Timed Player position: ", X, ", ", Y, ", ", T).
+
 +ball(D, A)
     <- .print("Jason sees ball: ", D, ", ", A).

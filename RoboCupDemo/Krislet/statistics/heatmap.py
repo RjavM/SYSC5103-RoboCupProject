@@ -10,10 +10,10 @@ fig, ax = pitch.draw(nrows = 2, ncols = 3, figsize=(6.6, 4.125))
 def parse_logs():
   players = {}
 
-  with open("../mas.log", "r") as mas_log:
+  with open("../mas.log.1", "r") as mas_log:
     for line in mas_log:
-      if "Player position:" in line:
-        player, coords = line.split("Player position:")
+      if "Timed Player position:" in line:
+        player, coords = line.split("Timed Player position: ")
         player = player.strip().strip("[]")
         x, y, t = coords.split(",")
 
