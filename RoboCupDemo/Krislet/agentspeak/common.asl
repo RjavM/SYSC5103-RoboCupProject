@@ -103,7 +103,6 @@ pass_target(D, A) :-
 /* Lost the ball: look where it was last seen before the role's own search. */
 +!play : play_mode(play_on) & not goalkeeper & not ball(_, _) &
          last_ball_turn(T) & turn_tolerance(Tol) & math.abs(T) > Tol
-    <- turn(T); !play.
 
 +!play : play_mode(play_on) & not goalkeeper & not ball(_, _) & last_ball(_, _)
     <- -last_ball(_, _); !play.
@@ -126,6 +125,9 @@ pass_target(D, A) :-
 
 +player_coords(X, Y) : debug_log
     <- .print("Player position: ", X, ", ", Y).
+
++timed_coords(X, Y, T)
+    <- .print("Timed Player position: ", X, ", ", Y, ", ", T).
 
 +ball_coords(X, Y) : debug_log
     <- .print("Ball position: ", X, ", ", Y);
